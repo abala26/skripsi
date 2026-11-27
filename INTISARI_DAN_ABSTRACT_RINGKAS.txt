@@ -1,0 +1,30 @@
+================================================================================
+INTISARI DAN ABSTRACT SKRIPSI (VERSI SINGKAT & SESUAI PANDUAN FIK AMIKOM)
+Jumlah Kata Intisari: ~170 Kata (Memenuhi syarat panduan: 150 - 250 kata, 1 spasi)
+Struktur: 3 Alinea Sesuai Panduan TA FIK Halaman 13
+================================================================================
+
+INTISARI
+
+Penyakit daun teh merupakan ancaman serius yang menurunkan produktivitas dan mutu hasil panen perkebunan teh. Identifikasi penyakit yang selama ini mengandalkan pengamatan visual manual rentan terhadap subjektivitas serta keterbatasan tenaga ahli di lapangan. Pemanfaatan teknologi deep learning menawarkan solusi diagnosis dini yang otomatis, objektif, dan akurat. Penelitian ini bertujuan membandingkan performa arsitektur Convolutional Neural Network (ResNet50) dan Vision Transformer (ViT-B/16) dalam mengklasifikasikan delapan kondisi daun teh.
+
+Metode penelitian dilakukan menggunakan Tea Sickness Dataset sebanyak 885 citra yang dibagi ke dalam data latih (70%), validasi (15%), dan uji (15%). Kedua model dilatih melalui pendekatan transfer learning berbobot ImageNet dengan fungsi kerugian Cross-Entropy Loss, optimizer AdamW, scheduler Cosine Annealing, dan augmentasi citra selama 15 epoch. Selain evaluasi model, dikembangkan antarmuka aplikasi berbasis web interaktif menggunakan Streamlit untuk memvalidasi penerapan inferensi citra secara langsung.
+
+Hasil evaluasi pada 134 data uji menunjukkan ResNet50 mencapai performa lebih unggul dengan akurasi 93,28% dan F1-score 0,9320, dibandingkan ViT-B/16 yang memperoleh akurasi 91,04% dan F1-score 0,9080. Kedua model berhasil mengenali kelas Healthy dan Red Leaf Spot dengan F1-score sempurna (1,0000). Aplikasi web Streamlit yang dibangun mampu melakukan inferensi secara responsif (45–65 ms per citra), sehingga berpotensi dimanfaatkan sebagai alat bantu deteksi dini penyakit daun teh bagi petani maupun praktisi perkebunan.
+
+Kata kunci: Klasifikasi Citra, Penyakit Daun Teh, ResNet50, Vision Transformer, Streamlit.
+
+
+================================================================================
+ABSTRACT (ENGLISH TRANSLATION)
+================================================================================
+
+ABSTRACT
+
+Tea leaf diseases represent a critical threat that degrades both the productivity and quality of tea harvest. Conventional disease identification relying on manual visual observation is prone to human subjectivity and limited expert availability in the field. The application of deep learning technology offers an automated, objective, and accurate early diagnostic solution. This study aims to compare the performance of a Convolutional Neural Network (ResNet50) and a Vision Transformer (ViT-B/16) in classifying eight tea leaf conditions.
+
+The research method utilized the Tea Sickness Dataset comprising 885 images partitioned into training (70%), validation (15%), and testing (15%) sets. Both models were trained through transfer learning using ImageNet pretrained weights, Cross-Entropy Loss, the AdamW optimizer, a Cosine Annealing scheduler, and data augmentation over 15 epochs. In addition to model evaluation, an interactive web-based graphical interface was implemented using Streamlit to validate real-time image inference.
+
+Evaluation results on 134 independent test images demonstrated that ResNet50 achieved superior performance with an accuracy of 93.28% and an F1-score of 0.9320, compared to ViT-B/16 which achieved 91.04% accuracy and an F1-score of 0.9080. Both architectures successfully achieved perfect classification (1.0000 F1-score) on Healthy and Red Leaf Spot categories. The deployed Streamlit web application demonstrated responsive inference (45–65 ms per image), proving its potential as an assistive early detection tool for tea farmers and agricultural practitioners.
+
+Keywords: Image Classification, Tea Leaf Disease, ResNet50, Vision Transformer, Streamlit.

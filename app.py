@@ -158,7 +158,7 @@ def load_models():
     resnet.fc = nn.Linear(resnet.fc.in_features, num_classes)
     res_path = "best_resnet50.pth"
     if os.path.exists(res_path):
-        resnet.load_state_dict(torch.load(res_path, map_location=device))
+        resnet.load_state_dict(torch.load(res_path, map_location=device, weights_only=False))
     resnet.to(device)
     resnet.eval()
 
@@ -167,7 +167,7 @@ def load_models():
     vit.heads.head = nn.Linear(vit.heads.head.in_features, num_classes)
     vit_path = "best_vit_b16.pth"
     if os.path.exists(vit_path):
-        vit.load_state_dict(torch.load(vit_path, map_location=device))
+        vit.load_state_dict(torch.load(vit_path, map_location=device, weights_only=False))
     vit.to(device)
     vit.eval()
 
@@ -328,37 +328,43 @@ with tab_detect:
                 top_conf = res["confidence"]
                 info = DISEASE_INFO[top_cls]
 
-                badge_class = "badge-healthy" if top_cls == "healthy" else "badge-disease"
-                st.markdown(
-                    f"""
-                    <div class='metric-card'>
-                        <span class='badge-model'>ResNet-50</span>
-                        <div style='margin-top: 8px;'>
-                            <span class='{badge_class}'>{info['nama_id']}</span>
-                        </div>
-                        <h2 style='margin: 8px 0 4px 0; color: #111827;'>Keyakinan: {top_conf * 100:.2f}%</h2>
-                        <small style='color: #6b7280;'>Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}</small>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
                 if top_conf < (conf_threshold / 100.0):
-                    st.warning(
-                        f"⚠️ Tingkat keyakinan ({top_conf * 100:.2f}%) berada di bawah ambang batas {conf_threshold}%. "
-                        "Disarankan mengambil foto ulang dengan pencahayaan lebih baik dan fokus tepat pada daun."
+                    st.error(
+                        f"❌ **Citra Tidak Terklasifikasi / Tidak Dikenali**\n\n"
+                        f"Tingkat keyakinan tertinggi hanya **{top_conf * 100:.2f}%**, di bawah ambang batas minimal yang ditetapkan (**{conf_threshold}%**). "
+                        "Sistem menolak memberikan diagnosis definitif untuk mencegah kesalahan deteksi. "
+                        "Silakan unggah ulang foto daun teh yang lebih jelas, fokus, dan dengan pencahayaan memadai."
+                    )
+                    st.markdown("###### 📊 Distribusi Probabilitas Sementara:")
+                    chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
+                    st.bar_chart(chart_df)
+                    st.caption(f"Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}")
+                else:
+                    badge_class = "badge-healthy" if top_cls == "healthy" else "badge-disease"
+                    st.markdown(
+                        f"""
+                        <div class='metric-card'>
+                            <span class='badge-model'>ResNet-50</span>
+                            <div style='margin-top: 8px;'>
+                                <span class='{badge_class}'>{info['nama_id']}</span>
+                            </div>
+                            <h2 style='margin: 8px 0 4px 0; color: #111827;'>Keyakinan: {top_conf * 100:.2f}%</h2>
+                            <small style='color: #6b7280;'>Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}</small>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
                     )
 
-                st.markdown("###### 📊 Distribusi Probabilitas Prediksi:")
-                chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
-                st.bar_chart(chart_df)
+                    st.markdown("###### 📊 Distribusi Probabilitas Prediksi:")
+                    chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
+                    st.bar_chart(chart_df)
 
-                # Rekomendasi Solusi & Gejala
-                with st.expander("📋 Detail Gejala & Rekomendasi Penanganan", expanded=True):
-                    st.markdown(f"**Penyebab / Patogen:** {info['patogen']}")
-                    st.markdown(f"**Tingkat Keparahan:** {info['bahaya']}")
-                    st.markdown(f"**Ciri-ciri Gejala:** {info['gejala']}")
-                    st.markdown(f"**Rekomendasi Tindakan:** {info['solusi']}")
+                    # Rekomendasi Solusi & Gejala
+                    with st.expander("📋 Detail Gejala & Rekomendasi Penanganan", expanded=True):
+                        st.markdown(f"**Penyebab / Patogen:** {info['patogen']}")
+                        st.markdown(f"**Tingkat Keparahan:** {info['bahaya']}")
+                        st.markdown(f"**Ciri-ciri Gejala:** {info['gejala']}")
+                        st.markdown(f"**Rekomendasi Tindakan:** {info['solusi']}")
 
             # MODE 2: ViT-B/16 saja
             elif "Vision Transformer" in model_option:
@@ -367,96 +373,155 @@ with tab_detect:
                 top_conf = res["confidence"]
                 info = DISEASE_INFO[top_cls]
 
-                badge_class = "badge-healthy" if top_cls == "healthy" else "badge-disease"
-                st.markdown(
-                    f"""
-                    <div class='metric-card'>
-                        <span class='badge-model' style='background-color: #10b981;'>Vision Transformer (ViT-B/16)</span>
-                        <div style='margin-top: 8px;'>
-                            <span class='{badge_class}'>{info['nama_id']}</span>
-                        </div>
-                        <h2 style='margin: 8px 0 4px 0; color: #111827;'>Keyakinan: {top_conf * 100:.2f}%</h2>
-                        <small style='color: #6b7280;'>Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}</small>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
                 if top_conf < (conf_threshold / 100.0):
-                    st.warning(
-                        f"⚠️ Tingkat keyakinan ({top_conf * 100:.2f}%) berada di bawah ambang batas {conf_threshold}%. "
-                        "Disarankan mengambil foto ulang dengan posisi daun yang lebih dekat dan fokus."
+                    st.error(
+                        f"❌ **Citra Tidak Terklasifikasi / Tidak Dikenali**\n\n"
+                        f"Tingkat keyakinan tertinggi hanya **{top_conf * 100:.2f}%**, di bawah ambang batas minimal yang ditetapkan (**{conf_threshold}%**). "
+                        "Sistem menolak memberikan diagnosis definitif untuk mencegah kesalahan deteksi. "
+                        "Silakan unggah ulang foto daun teh yang lebih dekat dan fokus."
+                    )
+                    st.markdown("###### 📊 Distribusi Probabilitas Sementara:")
+                    chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
+                    st.bar_chart(chart_df)
+                    st.caption(f"Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}")
+                else:
+                    badge_class = "badge-healthy" if top_cls == "healthy" else "badge-disease"
+                    st.markdown(
+                        f"""
+                        <div class='metric-card'>
+                            <span class='badge-model' style='background-color: #10b981;'>Vision Transformer (ViT-B/16)</span>
+                            <div style='margin-top: 8px;'>
+                                <span class='{badge_class}'>{info['nama_id']}</span>
+                            </div>
+                            <h2 style='margin: 8px 0 4px 0; color: #111827;'>Keyakinan: {top_conf * 100:.2f}%</h2>
+                            <small style='color: #6b7280;'>Waktu Inferensi: {res['latency_ms']:.1f} ms | Device: {device_used}</small>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
                     )
 
-                st.markdown("###### 📊 Distribusi Probabilitas Prediksi:")
-                chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
-                st.bar_chart(chart_df)
+                    st.markdown("###### 📊 Distribusi Probabilitas Prediksi:")
+                    chart_df = res["df"].copy().set_index("Nama Penyakit")["Probabilitas"]
+                    st.bar_chart(chart_df)
 
-                with st.expander("📋 Detail Gejala & Rekomendasi Penanganan", expanded=True):
-                    st.markdown(f"**Penyebab / Patogen:** {info['patogen']}")
-                    st.markdown(f"**Tingkat Keparahan:** {info['bahaya']}")
-                    st.markdown(f"**Ciri-ciri Gejala:** {info['gejala']}")
-                    st.markdown(f"**Rekomendasi Tindakan:** {info['solusi']}")
+                    with st.expander("📋 Detail Gejala & Rekomendasi Penanganan", expanded=True):
+                        st.markdown(f"**Penyebab / Patogen:** {info['patogen']}")
+                        st.markdown(f"**Tingkat Keparahan:** {info['bahaya']}")
+                        st.markdown(f"**Ciri-ciri Gejala:** {info['gejala']}")
+                        st.markdown(f"**Rekomendasi Tindakan:** {info['solusi']}")
 
             # MODE 3: Komparasi Berdampingan (Side-by-Side)
             else:
                 res_resnet = predict_image(resnet_model, uploaded_image, eval_transform, device_used)
                 res_vit = predict_image(vit_model, uploaded_image, eval_transform, device_used)
 
+                thresh_val = conf_threshold / 100.0
+                res_pass = res_resnet["confidence"] >= thresh_val
+                vit_pass = res_vit["confidence"] >= thresh_val
+
                 col_res, col_vit_view = st.columns(2)
 
                 with col_res:
                     info_res = DISEASE_INFO[res_resnet["class_name"]]
                     badge_c = "badge-healthy" if res_resnet["class_name"] == "healthy" else "badge-disease"
-                    st.markdown(
-                        f"""
-                        <div class='metric-card'>
-                            <span class='badge-model'>ResNet-50</span>
-                            <div style='margin-top: 6px;'><span class='{badge_c}'>{info_res['nama_id']}</span></div>
-                            <h3 style='margin: 6px 0; color: #111827;'>{res_resnet['confidence'] * 100:.2f}%</h3>
-                            <small style='color: #6b7280;'>Latensi: {res_resnet['latency_ms']:.1f} ms</small>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    st.caption("Top-3 ResNet-50:")
-                    for _, row in res_resnet["df"].head(3).iterrows():
-                        st.progress(float(row["Probabilitas"]), text=f"{row['Nama Penyakit']}: {row['Persentase']}")
+                    if res_pass:
+                        st.markdown(
+                            f"""
+                            <div class='metric-card'>
+                                <span class='badge-model'>ResNet-50</span>
+                                <div style='margin-top: 6px;'><span class='{badge_c}'>{info_res['nama_id']}</span></div>
+                                <h3 style='margin: 6px 0; color: #111827;'>{res_resnet['confidence'] * 100:.2f}%</h3>
+                                <small style='color: #6b7280;'>Latensi: {res_resnet['latency_ms']:.1f} ms</small>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        st.caption("Top-3 ResNet-50:")
+                        for _, row in res_resnet["df"].head(3).iterrows():
+                            st.progress(float(row["Probabilitas"]), text=f"{row['Nama Penyakit']}: {row['Persentase']}")
+                    else:
+                        st.markdown(
+                            """
+                            <div class='metric-card' style='background: #fef2f2; border: 1px solid #fecaca;'>
+                                <span class='badge-model' style='background-color: #dc2626;'>ResNet-50</span>
+                                <div style='margin-top: 6px;'><span class='badge-disease'>Tidak Terklasifikasi</span></div>
+                                <h3 style='margin: 6px 0; color: #991b1b;'>Keyakinan Rendah</h3>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        st.warning(f"Keyakinan ({res_resnet['confidence'] * 100:.2f}%) < threshold {conf_threshold}%.")
 
                 with col_vit_view:
                     info_vit = DISEASE_INFO[res_vit["class_name"]]
                     badge_v = "badge-healthy" if res_vit["class_name"] == "healthy" else "badge-disease"
-                    st.markdown(
-                        f"""
-                        <div class='metric-card'>
-                            <span class='badge-model' style='background-color: #10b981;'>ViT-B/16</span>
-                            <div style='margin-top: 6px;'><span class='{badge_v}'>{info_vit['nama_id']}</span></div>
-                            <h3 style='margin: 6px 0; color: #111827;'>{res_vit['confidence'] * 100:.2f}%</h3>
-                            <small style='color: #6b7280;'>Latensi: {res_vit['latency_ms']:.1f} ms</small>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                    st.caption("Top-3 ViT-B/16:")
-                    for _, row in res_vit["df"].head(3).iterrows():
-                        st.progress(float(row["Probabilitas"]), text=f"{row['Nama Penyakit']}: {row['Persentase']}")
+                    if vit_pass:
+                        st.markdown(
+                            f"""
+                            <div class='metric-card'>
+                                <span class='badge-model' style='background-color: #10b981;'>ViT-B/16</span>
+                                <div style='margin-top: 6px;'><span class='{badge_v}'>{info_vit['nama_id']}</span></div>
+                                <h3 style='margin: 6px 0; color: #111827;'>{res_vit['confidence'] * 100:.2f}%</h3>
+                                <small style='color: #6b7280;'>Latensi: {res_vit['latency_ms']:.1f} ms</small>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        st.caption("Top-3 ViT-B/16:")
+                        for _, row in res_vit["df"].head(3).iterrows():
+                            st.progress(float(row["Probabilitas"]), text=f"{row['Nama Penyakit']}: {row['Persentase']}")
+                    else:
+                        st.markdown(
+                            """
+                            <div class='metric-card' style='background: #fef2f2; border: 1px solid #fecaca;'>
+                                <span class='badge-model' style='background-color: #dc2626;'>ViT-B/16</span>
+                                <div style='margin-top: 6px;'><span class='badge-disease'>Tidak Terklasifikasi</span></div>
+                                <h3 style='margin: 6px 0; color: #991b1b;'>Keyakinan Rendah</h3>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                        st.warning(f"Keyakinan ({res_vit['confidence'] * 100:.2f}%) < threshold {conf_threshold}%.")
 
                 # Evaluasi kesepakatan model
                 st.markdown("---")
-                if res_resnet["class_name"] == res_vit["class_name"]:
-                    st.success(f"✅ **Kedua model sepakat:** Citra didiagnosis sebagai **{info_res['nama_id']}**.")
-                else:
-                    st.warning(
-                        f"⚠️ **Terdapat perbedaan prediksi:** ResNet-50 mendeteksi **{info_res['nama_id']}**, "
-                        f"sedangkan ViT-B/16 mendeteksi **{info_vit['nama_id']}**."
+                if not res_pass and not vit_pass:
+                    st.error(
+                        f"❌ **Kedua model tidak dapat mengklasifikasikan citra ini secara meyakinkan** "
+                        f"(Keduanya berada di bawah ambang batas {conf_threshold}%). "
+                        "Silakan ambil atau unggah foto ulang daun teh yang lebih jelas."
                     )
+                elif res_pass and vit_pass:
+                    if res_resnet["class_name"] == res_vit["class_name"]:
+                        st.success(f"✅ **Kedua model sepakat:** Citra didiagnosis sebagai **{info_res['nama_id']}**.")
+                    else:
+                        st.warning(
+                            f"⚠️ **Terdapat perbedaan prediksi:** ResNet-50 mendeteksi **{info_res['nama_id']}**, "
+                            f"sedangkan ViT-B/16 mendeteksi **{info_vit['nama_id']}**."
+                        )
 
-                chosen_info = info_res if res_resnet["confidence"] >= res_vit["confidence"] else info_vit
-                with st.expander("📋 Panduan Penanganan (Berdasarkan Hasil Prediksi Tertinggi)"):
-                    st.markdown(f"**Penyakit:** {chosen_info['nama_id']}")
-                    st.markdown(f"**Patogen:** {chosen_info['patogen']}")
-                    st.markdown(f"**Gejala:** {chosen_info['gejala']}")
-                    st.markdown(f"**Rekomendasi Tindakan:** {chosen_info['solusi']}")
+                    chosen_info = info_res if res_resnet["confidence"] >= res_vit["confidence"] else info_vit
+                    with st.expander("📋 Panduan Penanganan (Berdasarkan Hasil Prediksi Tertinggi)"):
+                        st.markdown(f"**Penyakit:** {chosen_info['nama_id']}")
+                        st.markdown(f"**Patogen:** {chosen_info['patogen']}")
+                        st.markdown(f"**Gejala:** {chosen_info['gejala']}")
+                        st.markdown(f"**Rekomendasi Tindakan:** {chosen_info['solusi']}")
+                else:
+                    # Salah satu lolos threshold
+                    if res_pass:
+                        st.info(f"ℹ️ **Hanya ResNet-50 yang memenuhi ambang batas:** Didiagnosis sebagai **{info_res['nama_id']}** ({res_resnet['confidence']*100:.2f}%).")
+                        with st.expander("📋 Panduan Penanganan (ResNet-50)"):
+                            st.markdown(f"**Penyakit:** {info_res['nama_id']}")
+                            st.markdown(f"**Patogen:** {info_res['patogen']}")
+                            st.markdown(f"**Gejala:** {info_res['gejala']}")
+                            st.markdown(f"**Rekomendasi Tindakan:** {info_res['solusi']}")
+                    else:
+                        st.info(f"ℹ️ **Hanya ViT-B/16 yang memenuhi ambang batas:** Didiagnosis sebagai **{info_vit['nama_id']}** ({res_vit['confidence']*100:.2f}%).")
+                        with st.expander("📋 Panduan Penanganan (ViT-B/16)"):
+                            st.markdown(f"**Penyakit:** {info_vit['nama_id']}")
+                            st.markdown(f"**Patogen:** {info_vit['patogen']}")
+                            st.markdown(f"**Gejala:** {info_vit['gejala']}")
+                            st.markdown(f"**Rekomendasi Tindakan:** {info_vit['solusi']}")
     else:
         st.info("👆 Silakan unggah file foto daun teh atau aktifkan webcam untuk memulai diagnosis.")
 

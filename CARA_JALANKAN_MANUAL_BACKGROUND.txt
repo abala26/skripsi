@@ -1,0 +1,67 @@
+================================================================================
+PANDUAN JALANKAN STREAMLIT SECARA MANUAL AGAR TIDAK MATI SAAT SSH DI-CLOSE
+================================================================================
+
+Ada 2 cara manual yang paling praktis di Linux Debian:
+- CARA 1: Menggunakan TMUX (Paling Disukai: bisa masuk lagi untuk lihat log/matikan)
+- CARA 2: Menggunakan NOHUP (Paling Cepat: langsung 1 baris perintah)
+
+Pilih salah satu cara di bawah ini yang paling Anda suka:
+
+================================================================================
+CARA 1: MENGGUNAKAN TMUX (SANGAT DIREKOMENDASIKAN)
+================================================================================
+
+1. Install tmux di VPS (cukup sekali saja):
+sudo apt install -y tmux
+
+2. Buat sesi baru bernama "skripsi":
+tmux new -s skripsi
+
+3. Masuk ke folder skripsi dan jalankan Streamlit:
+cd ~/skripsi
+streamlit run app.py --server.port 8501 --server.address 127.0.0.1
+
+4. TINGGALKAN SESI AGAR TETAP NYALA DI BACKGROUND:
+Tekan tombol keyboard:
+- Tekan dan tahan CTRL, lalu tekan B (Ctrl + B)
+- Lepas kedua tombol tersebut
+- Tekan tombol D
+
+(Akan muncul tulisan: [detached (from session skripsi)])
+SEKARANG TERMINAL SSH SUDAH AMAN DITUTUP / DI-CLOSE! APLIKASI AKAN TETAP NYALA.
+
+--------------------------------------------------------------------------------
+PERINTAH BERGUNA LAINNYA UNTUK TMUX:
+- Melihat / masuk kembali ke aplikasi:
+  tmux attach -t skripsi
+
+- Mematikan aplikasi di dalam sesi tmux:
+  Tekan Ctrl + C, lalu ketik:
+  exit
+================================================================================
+
+
+================================================================================
+CARA 2: MENGGUNAKAN NOHUP (1 BARIS LANGSUNG NYALA DI BACKGROUND)
+================================================================================
+
+Jika Anda tidak mau ribet tombol-tombol shortcut, gunakan perintah "nohup":
+
+1. Masuk ke folder skripsi:
+cd ~/skripsi
+
+2. Jalankan perintah ini (1 baris):
+nohup streamlit run app.py --server.port 8501 --server.address 127.0.0.1 > streamlit.log 2>&1 &
+
+3. SELESAI! Terminal SSH langsung bisa di-close. Aplikasi tetap berjalan di background.
+
+--------------------------------------------------------------------------------
+PERINTAH BERGUNA LAINNYA UNTUK NOHUP:
+- Melihat log aktivitas / error secara live:
+  tail -f ~/skripsi/streamlit.log
+  (Tekan Ctrl + C untuk keluar dari tampilan log)
+
+- Mematikan / stop aplikasi:
+  pkill -f streamlit
+================================================================================
