@@ -224,7 +224,7 @@ with st.sidebar:
     st.image(
         "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80",
         caption="Perkebunan Teh Hijau",
-        use_container_width=True,
+        width="stretch",
     )
     st.markdown("### ⚙️ Konfigurasi Sistem")
 
@@ -315,7 +315,7 @@ with tab_detect:
 
         with col_img:
             st.markdown("##### 📷 Citra Input")
-            st.image(uploaded_image, caption="Foto Daun Teh yang Dianalisis", use_container_width=True)
+            st.image(uploaded_image, caption="Foto Daun Teh yang Dianalisis", width="stretch")
             st.info(f"Dimensi Asli: {uploaded_image.width} × {uploaded_image.height} px | Format: {uploaded_image.format or 'RGB'}")
 
         with col_pred:
@@ -556,7 +556,7 @@ with tab_eval:
             "Keunggulan": "Self-attention global, sangat baik mengenali konteks pola bercak",
         },
     ])
-    st.dataframe(metrics_summary, use_container_width=True, hide_index=True)
+    st.dataframe(metrics_summary, width="stretch", hide_index=True)
 
     # Visualisasi perbandingan metrik utama
     col_m1, col_m2, col_m3, col_m4 = st.columns(4)
@@ -589,7 +589,7 @@ with tab_eval:
         "Support (Jumlah Uji)": [14, 17, 16, 21, 14, 13, 22, 17],
     }
     df_report = pd.DataFrame(report_data)
-    st.dataframe(df_report, use_container_width=True, hide_index=True)
+    st.dataframe(df_report, width="stretch", hide_index=True)
 
     st.markdown("##### 📈 Grafik Perbandingan F1-Score per Kelas:")
     chart_f1 = df_report.set_index("Kelas Daun Teh")[["ResNet F1-Score", "ViT F1-Score"]]
